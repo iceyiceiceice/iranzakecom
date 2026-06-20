@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="سامانه مدیریت اظهارنامه‌های گمرکی">
+  <title>سامانه مدیریت اظهارنامه‌های گمرکی</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Toast container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="logo-icon">📋</span>
+        <span class="logo-text">مدیریت اظهارنامه</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-link active" data-view="dashboard"><span class="nav-icon">🏠</span><span class="nav-text">پیشخوان</span></a>
+        <a href="#" class="nav-link" data-view="records"><span class="nav-icon">📑</span><span class="nav-text">لیست اظهارنامه‌ها</span></a>
+        <a href="#" class="nav-link" data-view="notifications">
+          <span class="nav-icon">🔔</span><span class="nav-text">اعلانات و سررسیدها</span>
+          <span id="nav-notif-count" class="nav-badge" style="display:none">0</span>
+        </a>
+        <a href="#" class="nav-link" data-view="reports"><span class="nav-icon">📊</span><span class="nav-text">گزارش‌ها</span></a>
+        <a href="#" class="nav-link" data-view="admin"><span class="nav-icon">⚙️</span><span class="nav-text">مدیریت</span></a>
+        <a href="#" class="nav-link" data-view="backup"><span class="nav-icon">💾</span><span class="nav-text">پشتیبان‌گیری</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="storage-info" class="storage-info">— رکورد</div>
+        <div id="last-save-time" class="save-time">ذخیره نشده</div>
+      </div>
+    </aside>
+
+    <!-- ============ Main ============ -->
+    <div class="main-area">
+      <!-- Top bar -->
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-btn" title="منو">☰</button>
+        <h1 id="page-title" class="page-title">پیشخوان</h1>
+        <div class="topbar-search">
+          <input type="text" id="global-search" placeholder="🔍 جستجوی سریع...">
+        </div>
+        <div class="topbar-actions">
+          <button id="quick-add" class="btn btn-primary" title="افزودن سریع">➕ رکورد جدید</button>
+          <button id="notifications-btn" class="icon-btn notif-btn" title="اعلانات">
+            🔔<span id="notif-dot" class="notif-dot" style="display:none"></span>
+          </button>
+          <div class="theme-wrapper">
+            <button id="theme-toggle" class="icon-btn" title="تم">🎨</button>
+            <div id="theme-picker" class="theme-picker" style="display:none">
+              <div class="theme-option" data-theme="light"><span class="theme-dot light"></span><span>روشن</span></div>
+              <div class="theme-option" data-theme="dark"><span class="theme-dot dark"></span><span>تیره</span></div>
+              <div class="theme-option" data-theme="blue"><span class="theme-dot blue"></span><span>آبی</span></div>
+              <div class="theme-option" data-theme="green"><span class="theme-dot green"></span><span>سبز</span></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ============ Dashboard View ============ -->
+        <section id="view-dashboard" class="view active">
+          <div class="view-toolbar">
+            <h2 class="view-heading">📊 پیشخوان مدیریتی</h2>
+            <div class="toolbar-buttons">
+              <button id="customize-dashboard" class="btn btn-secondary">⚙️ شخصی‌سازی</button>
+              <button id="reset-dashboard" class="btn btn-secondary">🔄 بازنشانی</button>
+              <button id="new-record" class="btn btn-primary">➕ رکورد جدید</button>
+            </div>
+          </div>
+          <div id="dashboard-widgets" class="widgets-grid"></div>
+        </section>
+
+        <!-- ============ Records View ============ -->
+        <section id="view-records" class="view">
+          <div class="view-toolbar">
+            <div class="filters-row">
+              <input type="text" id="search-input" class="filter-input" placeholder="🔍 جستجو...">
+              <select id="filter-status" class="filter-select"><option value="">همه</option></select>
+              <select id="filter-goods" class="filter-select"><option value="">همه</option></select>
+              <select id="filter-customs" class="filter-select"><option value="">همه</option></select>
+              <select id="filter-currency" class="filter-select"><option value="">همه</option></select>
+              <select id="filter-year" class="filter-select"><option value="">همه</option></select>
+              <select id="filter-bankMelli" class="filter-select"><option value="">همه</option></select>
+              <select id="filter-shippingMethod" class="filter-select"><option value="">همه</option></select>
+            </div>
+            <div class="toolbar-buttons">
+              <button id="manage-columns" class="btn btn-secondary">⚙️ ستون‌ها</button>
+              <button id="new-record-btn" class="btn btn-primary">➕ رکورد جدید</button>
+              <div id="export-dropdown" class="dropdown">
+                <button class="btn btn-secondary">📥 خروجی ▾</button>
+                <div class="dropdown-menu">
+                  <button id="export-records">📊 Excel</button>
+                  <button id="export-records-pdf">📄 PDF</button>
+                  <button id="export-records-csv">📋 CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sort-tabs">
+            <span class="sort-tabs-label">مرتب‌سازی:</span>
+            <button class="sort-tab active" data-sort="default">پیش‌فرض (ردیف)</button>
+            <button class="sort-tab" data-sort="declarationDate">تاریخ اظهارنامه</button>
+            <button class="sort-tab" data-sort="allocationDate">تاریخ تخصیص</button>
+            <button class="sort-tab" data-sort="customs">گمرک</button>
+            <button class="sort-tab" data-sort="bankMelli">بانک عامل</button>
+            <button class="sort-tab" data-sort="shippingMethod">روش حمل</button>
+          </div>
+
+          <div id="records-count" class="records-count">— رکورد</div>
+          <div id="records-table-container" class="table-wrap"></div>
+        </section>
+
+        <!-- ============ Notifications View ============ -->
+        <section id="view-notifications" class="view">
+          <div class="view-toolbar">
+            <h2 class="view-heading">🔔 اعلانات و سررسیدها</h2>
+            <div class="toolbar-buttons">
+              <button id="refresh-notifications" class="btn btn-secondary">🔄 به‌روزرسانی</button>
+              <button id="export-notifications" class="btn btn-secondary">📥 خروجی Excel</button>
+            </div>
+          </div>
+
+          <div id="notifications-summary" class="notif-summary-grid"></div>
+
+          <div class="notif-filters">
+            <button class="notif-filter-chip active" data-filter="all">همه <span id="count-all" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="expired">منقضی شده <span id="count-expired" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="critical">بحرانی <span id="count-critical" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="warning">هشدار <span id="count-warning" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="info">اطلاع‌رسانی <span id="count-info" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="type:order">ثبت سفارش <span id="count-order" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="type:guarantee">ضمانت‌نامه <span id="count-guarantee" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="type:obligation">رفع تعهد <span id="count-obligation" class="chip-count">0</span></button>
+            <button class="notif-filter-chip" data-filter="type:allocation">تخصیص ارز <span id="count-allocation" class="chip-count">0</span></button>
+          </div>
+
+          <div id="notifications-list" class="notifications-list"></div>
+        </section>
+
+        <!-- ============ Reports View ============ -->
+        <section id="view-reports" class="view">
+          <div class="report-block">
+            <h2 class="view-heading">🔎 جستجوی سریع پرونده</h2>
+            <p class="muted">با هر شماره‌ای (سریال، ثبت سفارش، پروفرم، ساتا) جستجو کنید.</p>
+            <div class="lookup-row">
+              <input type="text" id="case-lookup-input" class="filter-input" placeholder="شماره مورد نظر را وارد کنید...">
+              <button id="case-lookup-btn" class="btn btn-primary">جستجو</button>
+              <button id="case-lookup-clear" class="btn btn-secondary">پاک کردن</button>
+            </div>
+            <div id="case-lookup-result" class="lookup-result"></div>
+          </div>
+
+          <div class="report-block">
+            <h2 class="view-heading">📊 گزارش تفصیلی</h2>
+
+            <div class="report-filters">
+              <div class="rf-group">
+                <label>بازه زمانی</label>
+                <select id="detailed-period" class="filter-select">
+                  <option value="all">همه</option>
+                  <option value="today">امروز</option>
+                  <option value="yesterday">دیروز</option>
+                  <option value="this-week">این هفته</option>
+                  <option value="last-week">هفته گذشته</option>
+                  <option value="this-month">این ماه</option>
+                  <option value="last-month">ماه گذشته</option>
+                  <option value="this-year">امسال</option>
+                  <option value="last-year">سال گذشته</option>
+                  <option value="custom">سفارشی</option>
+                </select>
+              </div>
+              <div id="detailed-custom-range" class="rf-group custom-range" style="display:none">
+                <select id="detailed-date-field" class="filter-select">
+                  <option value="declarationDate">تاریخ اظهارنامه</option>
+                  <option value="validityDate">تاریخ اعتبار ثبت سفارش</option>
+                  <option value="allocationDate">تاریخ تخصیص</option>
+                </select>
+                <input type="text" id="detailed-date-from" class="filter-input" placeholder="از تاریخ (۱۴۰۵/۰۱/۰۱)">
+                <input type="text" id="detailed-date-to" class="filter-input" placeholder="تا تاریخ (۱۴۰۵/۱۲/۲۹)">
+                <!-- mirrored for applyPeriodFilter compatibility -->
+                <input type="hidden" id="date-from">
+                <input type="hidden" id="date-to">
+              </div>
+              <div class="rf-group">
+                <label>وضعیت</label>
+                <select id="detailed-status" class="filter-select">
+                  <option value="">همه</option>
+                  <option value="pre_reg">پیش‌ثبت (بدون سریال)</option>
+                  <option value="اظهار">اظهار</option>
+                  <option value="پروانه کامل">پروانه کامل</option>
+                  <option value="ابطال شده">ابطال شده</option>
+                </select>
+              </div>
+              <div class="rf-group"><label>نوع کالا</label><select id="detailed-goods" class="filter-select"><option value="">همه</option></select></div>
+              <div class="rf-group"><label>گمرک</label><select id="detailed-customs" class="filter-select"><option value="">همه</option></select></div>
+              <div class="rf-group"><label>بانک عامل</label><select id="detailed-bank" class="filter-select"><option value="">همه</option></select></div>
+              <div class="rf-group"><label>روش حمل</label><select id="detailed-shipping" class="filter-select"><option value="">همه</option></select></div>
+              <div class="rf-group"><label>نوع ارز</label><select id="detailed-currency" class="filter-select"><option value="">همه</option></select></div>
+              <div class="rf-group"><label>جستجو</label><input type="text" id="detailed-search" class="filter-input" placeholder="🔍 جستجو..."></div>
+              <div class="rf-group">
+                <label>مرتب‌سازی بر اساس</label>
+                <select id="detailed-sort" class="filter-select">
+                  <option value="rowNumber">ردیف</option>
+                  <option value="declarationDate">تاریخ اظهارنامه</option>
+                  <option value="totalValue">ارزش</option>
+                  <option value="customs">گمرک</option>
+                  <option value="goodsType">نوع کالا</option>
+                  <option value="status">وضعیت</option>
+                </select>
+              </div>
+              <div class="rf-group">
+                <label>جهت</label>
+                <select id="detailed-sort-dir" class="filter-select">
+                  <option value="asc">صعودی</option>
+                  <option value="desc">نزولی</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="report-columns">
+              <div id="detailed-columns-picker" class="columns-picker"></div>
+              <div class="toolbar-buttons" style="margin-top:8px">
+                <button id="detailed-select-all-cols" class="btn btn-secondary">انتخاب همه ستون‌ها</button>
+                <button id="generate-detailed-report" class="btn btn-primary">📊 تولید گزارش</button>
+                <button id="export-detailed-excel" class="btn btn-secondary">📥 Excel</button>
+                <button id="export-detailed-pdf" class="btn btn-secondary">📄 PDF</button>
+                <button id="export-detailed-csv" class="btn btn-secondary">📋 CSV</button>
+              </div>
+            </div>
+
+            <div id="detailed-report-result" class="report-result"></div>
+          </div>
+        </section>
+
+        <!-- ============ Admin View ============ -->
+        <section id="view-admin" class="view">
+          <div class="view-toolbar">
+            <h2 class="view-heading">⚙️ مدیریت رکوردها</h2>
+            <button id="admin-manage-columns" class="btn btn-secondary">⚙️ ستون‌ها</button>
+          </div>
+          <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="records">📑 رکوردها</button>
+            <button class="admin-tab" data-tab="drafts">📝 پیش‌نویس‌ها</button>
+            <button class="admin-tab" data-tab="deleted">🗑️ حذف‌شده‌ها</button>
+          </div>
+          <div id="admin-records" class="admin-panel active table-wrap"></div>
+          <div id="admin-drafts" class="admin-panel table-wrap"></div>
+          <div id="admin-deleted" class="admin-panel table-wrap"></div>
+        </section>
+
+        <!-- ============ Backup View ============ -->
+        <section id="view-backup" class="view">
+          <div class="view-toolbar">
+            <h2 class="view-heading">💾 پشتیبان‌گیری و بازیابی</h2>
+          </div>
+          <div class="backup-grid">
+            <div class="backup-card">
+              <h3>📤 خروجی گرفتن</h3>
+              <p class="muted">از همه داده‌های فعلی خروجی تهیه کنید.</p>
+              <div class="backup-actions">
+                <button id="export-json" class="btn btn-primary">JSON</button>
+                <button id="export-csv" class="btn btn-secondary">CSV</button>
+                <button id="export-excel" class="btn btn-secondary">Excel</button>
+                <button id="export-pdf" class="btn btn-secondary">PDF</button>
+              </div>
+            </div>
+            <div class="backup-card">
+              <h3>📥 ورود داده</h3>
+              <p class="muted">داده‌ها را از فایل پشتیبان وارد کنید.</p>
+              <div class="backup-actions">
+                <label class="btn btn-primary file-label">JSON <input type="file" id="import-file" accept=".json" hidden></label>
+                <label class="btn btn-secondary file-label">CSV <input type="file" id="import-csv-file" accept=".csv" hidden></label>
+                <button id="paste-data" class="btn btn-secondary">📋 چسباندن از Excel</button>
+              </div>
+            </div>
+            <div class="backup-card danger-card">
+              <h3>⚠️ منطقه خطر</h3>
+              <p class="muted">حذف کامل همه داده‌ها. این عملیات قابل بازگشت نیست.</p>
+              <div class="backup-actions">
+                <button id="clear-data" class="btn btn-danger">🗑️ پاک کردن همه داده‌ها</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ Modal ============ -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="modal-title">عنوان</h2>
+        <button id="modal-close" class="modal-close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer">
+        <button class="btn btn-secondary" id="modal-cancel">انصراف</button>
+        <button class="btn btn-primary" id="modal-save">ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts: data.js must load before app.js -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
